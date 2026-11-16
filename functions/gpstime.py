@@ -1,6 +1,5 @@
 import pandas as pd
 import numpy as np
-from rinexread import read_obs
 
 # Constants required
 GPS_START = pd.Timestamp(1980, 1, 6)   # GPS start date (no leading zeros in Python)
@@ -27,6 +26,7 @@ def gpstime(times):
     return wn, tow
 
 if __name__ == "__main__":
+    from rinexread import read_obs
     print("Reading RINEX")
     data, hdr = read_obs("dat/NIST00USA_R_20252230000_01D_30S_MO.rnx")
     print("Finished Reading RINEX")

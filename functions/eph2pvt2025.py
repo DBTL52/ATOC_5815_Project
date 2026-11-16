@@ -1,7 +1,7 @@
 
 import os
 import numpy as np
-from mean2eccentric import mean2eccentric
+from functions.mean2eccentric import mean2eccentric
 
 """
 Based on MATLAB function made by:
