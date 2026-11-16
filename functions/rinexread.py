@@ -146,19 +146,3 @@ if __name__ == "__main__":
     plt.title("PRN 13")
     plt.show()
     
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
