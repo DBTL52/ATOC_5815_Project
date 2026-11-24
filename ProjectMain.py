@@ -17,7 +17,7 @@ def Project_Progress1():
     from functions.gpstime import gpstime
 
     # RINEX Read Progress------------------------------------
-    n = int(14) # Assigned PRN number
+    n = int(13) # Assigned PRN number
     # Use my function to read RINEX file
     data, hdr = read_obs("dat/NIST00USA_R_20252230000_01D_30S_MO.rnx")
     # Define GPS sat type
@@ -27,7 +27,6 @@ def Project_Progress1():
 
     # Ephemeris Read Progress------------------------------------
     gps_ephem, _ = read_clean_GPSbroadcast('dat/brdc2230.25n')
-    print(c1c_g["Time"])
     wn, tow = gpstime(c1c_g["Time"])
     wn = wn.reshape(-1,1)
     tow = tow.reshape(-1,1)
