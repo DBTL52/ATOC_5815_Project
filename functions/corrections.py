@@ -1,4 +1,3 @@
-import pandas as pd
 import numpy as np
 
 def ionocorr(pr1,pr2,f1=1575.42E6,f2=1227.6E6):

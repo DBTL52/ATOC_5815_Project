@@ -15,6 +15,7 @@ def Project_Progress1():
     from functions.read_clean_GPSbroadcast import read_clean_GPSbroadcast
     from functions.eph2pvt2025 import eph2pvt
     from functions.gpstime import gpstime
+    from functions.compute_azelrange import compute_azelrange
 
     # RINEX Read Progress------------------------------------
     n = int(13) # Assigned PRN number
@@ -33,6 +34,8 @@ def Project_Progress1():
     wn_tow = np.hstack([wn,tow])
     
     _, satECEF, _, _, _, _ = eph2pvt(gps_ephem, wn_tow, 13)
+
+    [AZ,EL,RANGE] = compute_azelrange(np.array([-1288398.567,-4721696.932,4078625.350]),satECEF)
 
     # Plot C1C Pseudorange
     plt.close("all")
@@ -58,6 +61,20 @@ def Project_Progress1():
 
     fig.supxlabel("Time")
     fig.suptitle("ECEF Location for Satillite PRN "+str(n))
+    fig.tight_layout()
+
+    # Plot Range and Elevation
+    fig, ax = plt.subplots(2,1)
+    ax[0].plot(c1c_g["Time"],RANGE)
+    ax[0].set_title("Range")
+    ax[0].set_ylabel("meters")
+
+    ax[1].plot(c1c_g["Time"],EL)
+    ax[1].set_title("Elevation")
+    ax[1].set_ylabel("meters")
+
+    fig.supxlabel("Time")
+    fig.suptitle("Range and Elevation for Satillite PRN "+str(n))
     fig.tight_layout()
 
     plt.show()
