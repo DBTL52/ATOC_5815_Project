@@ -16,15 +16,18 @@ def Project_Progress1():
     from functions.eph2pvt2025 import eph2pvt
     from functions.gpstime import gpstime
     from functions.compute_azelrange import compute_azelrange
+    from functions.corrections import tropomodel
+    from functions.corrections import ionocorr
 
     # RINEX Read Progress------------------------------------
-    n = int(13) # Assigned PRN number
+    n = int(14) # Assigned PRN number
     # Use my function to read RINEX file
     data, hdr = read_obs("dat/NIST00USA_R_20252230000_01D_30S_MO.rnx")
     # Define GPS sat type
     gps = data["GPS"]
     # Define that we want PRN 13's C1C data
     c1c_g = gps.loc[gps["SatelliteID"] == n, ["Time", "C1C"]]
+    c2l_g = gps.loc[gps["SatelliteID"] == n, ["C2L"]]
 
     # Ephemeris Read Progress------------------------------------
     gps_ephem, _ = read_clean_GPSbroadcast('dat/brdc2230.25n')
@@ -33,9 +36,13 @@ def Project_Progress1():
     tow = tow.reshape(-1,1)
     wn_tow = np.hstack([wn,tow])
     
-    _, satECEF, _, _, _, _ = eph2pvt(gps_ephem, wn_tow, 13)
+    _, satECEF, _, _, _, _ = eph2pvt(gps_ephem, wn_tow, n)
 
     [AZ,EL,RANGE] = compute_azelrange(np.array([-1288398.567,-4721696.932,4078625.350]),satECEF)
+
+    tropo = tropomodel(EL)
+
+    PRIF, iono = ionocorr(np.array(c1c_g["C1C"]),np.array(c2l_g))
 
     # Plot C1C Pseudorange
     plt.close("all")
@@ -76,6 +83,20 @@ def Project_Progress1():
     fig.supxlabel("Time")
     fig.suptitle("Range and Elevation for Satillite PRN "+str(n))
     fig.tight_layout()
+
+    # Plot Troposphere Correction
+    plt.figure()
+    plt.plot(c1c_g["Time"],tropo)
+    plt.xlabel("Time")
+    plt.ylabel("Correction [m]")
+    plt.title("PRN "+str(n) + " Troposphere Correction")
+
+    # Plot Ionosphere Correction
+    plt.figure()
+    plt.plot(c1c_g["Time"],iono)
+    plt.xlabel("Time")
+    plt.ylabel("Correction [m]")
+    plt.title("PRN "+str(n) + " Ionosphere Correction")
 
     plt.show()
 

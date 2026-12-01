@@ -1,12 +1,16 @@
 import numpy as np
 
 def ionocorr(pr1,pr2,f1=1575.42E6,f2=1227.6E6):
-    # Ionosphere Free combination calculation
-    PRIF = ( (f1**2)/(f1**2 - f2**2) ) * pr1 - ( (f2**2)/(f1**2 - f2**2) ) * pr2
+    # Preallocation
+    PRIF = []
+    iono = []
+    for idx in range(len(pr1)):
+        # Ionosphere Free combination calculation
+        PRIF.append(( (f1**2)/(f1**2 - f2**2) ) * pr1[idx] - ( (f2**2)/(f1**2 - f2**2) ) * pr2[idx])
 
-    # Ionosphere Correction
-    iono = ( (f2**2)/(f1**2 - f2**2) ) * (pr2 - pr1)
-
+        # Ionosphere Correction
+        iono.append( ((f2**2)/(f1**2 - f2**2) ) * (pr2[idx] - pr1[idx]))
+            
     # Outputs
     return PRIF, iono
 

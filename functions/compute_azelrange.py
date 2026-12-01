@@ -12,18 +12,23 @@ def ecef2lla(ECEF):
     # Outputs
     return lat, lon, alt
 
-def ECEF2ENU(ref_lan_deg,ref_lon_deg):
-    # Find C1 (Lat)
-    C1 = np.array([[1,0,0],[0,np.cos(np.radians(90-ref_lan_deg)),np.sin(np.radians(90-ref_lan_deg))],[0,-np.sin(np.radians(90-ref_lan_deg)),np.cos(np.radians(90-ref_lan_deg))]])
+def ECEF2ENU(ref_lat_deg, ref_lon_deg):
+    # Prep points
+    lat = np.radians(90 - ref_lat_deg)
+    lon = np.radians(90 + ref_lon_deg)
 
-    # Find C3 (Lon)
-    C3 = np.array([[np.cos(np.array(90+ref_lon_deg)),np.sin(np.array(90+ref_lon_deg)),0],[-np.sin(np.array(90+ref_lon_deg)),np.cos(np.array(90+ref_lon_deg)),0],[0,0,1]])
+    # C1 (latitude)
+    C1 = np.array([[1, 0, 0],
+                   [0,  np.cos(lat), np.sin(lat)],
+                   [0, -np.sin(lat), np.cos(lat)]])
 
-    # Put it all together
-    C_ECEF2ENU = C1*C3
+    # C3 (longitude)
+    C3 = np.array([[ np.cos(lon), np.sin(lon), 0],
+                   [-np.sin(lon), np.cos(lon), 0],
+                   [0, 0, 1]])
 
-    # Ouputs
-    return C_ECEF2ENU
+    # Outputs
+    return C1 @ C3
 
 def compute_azelrange(userECEF,satECEF):
     # Preallocation
@@ -35,7 +40,6 @@ def compute_azelrange(userECEF,satECEF):
     for idx in range(len(satECEF[:,0])):
         # Calculate the transformation matrix (C)
         userlla = ecef2lla(userECEF)
-        print(userlla)
         C = ECEF2ENU(userlla[0],userlla[1])
 
         # Transform from sepearate ECEF to combined ENU from user to sat
