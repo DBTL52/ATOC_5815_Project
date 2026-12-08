@@ -67,19 +67,20 @@ def HistogramFun(elev_mask_deg = 10):
     diff_raw = np.concatenate(diff_raw)
     diff_corr = np.concatenate(diff_corr)
 
+    BinsNum = 15
     plt.figure()
-    plt.hist(diff_raw, bins=100, histtype="step", label="C1C - range")
+    plt.hist(diff_raw, bins=BinsNum, histtype="step", label="C1C - range")
     plt.xlabel("Difference [m]")
     plt.legend()
 
     plt.figure()
-    plt.hist(diff_raw, bins=100, histtype="step", label="C1C - range")
-    plt.hist(diff_corr, bins=100, histtype="step", label="corrected")
+    plt.hist(diff_raw, bins=BinsNum, histtype="step", label="C1C - range")
+    plt.hist(diff_corr, bins=BinsNum, histtype="step", label="corrected")
     plt.xlabel("Difference [m]")
     plt.legend()
 
     plt.figure()
-    plt.hist(diff_corr, bins=100, histtype="step", label="corrected")
+    plt.hist(diff_corr, bins=BinsNum, histtype="step", label="corrected")
     plt.xlabel("Difference [m]")
     plt.legend()
     plt.show()
