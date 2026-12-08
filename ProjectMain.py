@@ -67,28 +67,31 @@ def HistogramFun(elev_mask_deg = 10):
     diff_raw = np.concatenate(diff_raw)
     diff_corr = np.concatenate(diff_corr)
 
-    BinsNum = 15
+    BinsNum = 8
     plt.figure()
     plt.hist(diff_raw, bins=BinsNum, histtype="step", label="C1C - range")
     plt.xlabel("Difference [m]")
+    plt.title("Psudorange and Expected Range Difference")
     plt.legend()
 
     plt.figure()
     plt.hist(diff_raw, bins=BinsNum, histtype="step", label="C1C - range")
     plt.hist(diff_corr, bins=BinsNum, histtype="step", label="corrected")
     plt.xlabel("Difference [m]")
+    plt.title("Psudorange and Expected Range Difference")
     plt.legend()
 
     plt.figure()
     plt.hist(diff_corr, bins=BinsNum, histtype="step", label="corrected")
     plt.xlabel("Difference [m]")
+    plt.title("Psudorange and Expected Range Difference")
     plt.legend()
     plt.show()
 
 
     
 
-def Project_Progress1():
+def Project_Progress1(n = 13):
     import matplotlib.pyplot as plt
     import numpy as np
     from functions.rinexread import read_obs
@@ -100,7 +103,6 @@ def Project_Progress1():
     from functions.corrections import ionocorr
 
     # RINEX Read Progress------------------------------------
-    n = int(1) # Assigned PRN number
     # Use my function to read RINEX file
     data, hdr = read_obs("dat/NIST00USA_R_20252230000_01D_30S_MO.rnx")
     # Define GPS sat type
@@ -181,5 +183,7 @@ def Project_Progress1():
     plt.show()
 
 if __name__ == '__main__':
-    #Project_Progress1()
+    # PRN to be analysed
+    n = 14
+    #Project_Progress1(n)
     HistogramFun()
