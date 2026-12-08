@@ -6,7 +6,86 @@ Description: The main script for ATOC 5815 Project
 """
 __author__ = "Decker Lazzeri"
 
+def HistogramFun(elev_mask_deg = 10):
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from functions.rinexread import read_obs
+    from functions.read_clean_GPSbroadcast import read_clean_GPSbroadcast
+    from functions.eph2pvt2025 import eph2pvt
+    from functions.gpstime import gpstime
+    from functions.compute_azelrange import compute_azelrange
+    from functions.corrections import tropomodel
+    from functions.corrections import ionocorr
 
+    # Make NIST ECEF location
+    NISTECEF = np.array([-1288398.567,-4721696.932,4078625.350])
+
+    # Use my function to read RINEX file
+    print('Reading File')
+    data, hdr = read_obs("dat/NIST00USA_R_20252230000_01D_30S_MO.rnx")
+    print('Completed Reading File')
+    # Define GPS sat type
+    gps = data["GPS"]
+
+    # Get the PRN Numbers for GPS
+    PRNs = gps["SatelliteID"].unique()
+    PRNs = np.sort(PRNs)
+
+    data, hdr = read_obs("dat/NIST00USA_R_20252230000_01D_30S_MO.rnx")
+    gps_ephem, _ = read_clean_GPSbroadcast("dat/brdc2230.25n")   # read once
+
+    diff_raw, diff_corr = [], []
+    print("Conducting Analysis")
+    for idx in range(len(PRNs)):
+        # Save the current PRN
+        n = PRNs[idx]
+        
+        # Single brackets + dropna: only epochs with both observables present
+        sat = gps.loc[gps["SatelliteID"] == n, ["Time", "C1C", "C2L"]]
+        if sat.empty:
+            continue
+        c1c = sat["C1C"].to_numpy()
+        c2l = sat["C2L"].to_numpy()
+
+        wn, tow = gpstime(sat["Time"])
+        wn_tow = np.column_stack([wn, tow])
+
+        _, satECEF, _, _, _, _ = eph2pvt(gps_ephem, wn_tow, n)
+        AZ, EL, RANGEs = compute_azelrange(NISTECEF, satECEF)
+        EL = np.asarray(EL).ravel()
+        RANGEs = np.asarray(RANGEs).ravel()
+
+        tropo = np.asarray(tropomodel(EL)).ravel()
+        PRIF, iono = ionocorr(c1c, c2l)
+        PRIF = np.asarray(PRIF).ravel()
+
+        keep = EL > elev_mask_deg            # drop low-elevation outliers
+        diff_raw.append((c1c - RANGEs)[keep])
+        diff_corr.append((PRIF - tropo - RANGEs)[keep])
+    print("Finished Analysis")
+
+    diff_raw = np.concatenate(diff_raw)
+    diff_corr = np.concatenate(diff_corr)
+
+    plt.figure()
+    plt.hist(diff_raw, bins=100, histtype="step", label="C1C - range")
+    plt.xlabel("Difference [m]")
+    plt.legend()
+
+    plt.figure()
+    plt.hist(diff_raw, bins=100, histtype="step", label="C1C - range")
+    plt.hist(diff_corr, bins=100, histtype="step", label="corrected")
+    plt.xlabel("Difference [m]")
+    plt.legend()
+
+    plt.figure()
+    plt.hist(diff_corr, bins=100, histtype="step", label="corrected")
+    plt.xlabel("Difference [m]")
+    plt.legend()
+    plt.show()
+
+
+    
 
 def Project_Progress1():
     import matplotlib.pyplot as plt
@@ -20,7 +99,7 @@ def Project_Progress1():
     from functions.corrections import ionocorr
 
     # RINEX Read Progress------------------------------------
-    n = int(14) # Assigned PRN number
+    n = int(1) # Assigned PRN number
     # Use my function to read RINEX file
     data, hdr = read_obs("dat/NIST00USA_R_20252230000_01D_30S_MO.rnx")
     # Define GPS sat type
@@ -101,4 +180,5 @@ def Project_Progress1():
     plt.show()
 
 if __name__ == '__main__':
-    Project_Progress1()
+    #Project_Progress1()
+    HistogramFun()
